@@ -4,11 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SuaraAI - Studio Text-to-Speech</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- LameJS untuk konversi Audio ke MP3 langsung di browser -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+    <!-- Phosphor Icons untuk ikon UI yang tajam -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <script>
@@ -34,6 +38,7 @@
         }
     </script>
     <style>
+        /* Kustomisasi scrollbar agar tampak rapi */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -48,6 +53,7 @@
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(99, 102, 241, 0.7);
         }
+        /* Animasi gelombang suara */
         @keyframes pulse-wave {
             0%, 100% { transform: scaleY(0.3); }
             50% { transform: scaleY(1); }
@@ -63,7 +69,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
 
-    <!-- Header -->
+    <!-- Header / Navbar -->
     <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -75,40 +81,44 @@
                     <p class="text-xs text-slate-400 mt-0.5">Sintesis Suara Ekspresif Tanpa Batas</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 text-xs text-slate-400 bg-slate-800/60 px-3 py-1.5 rounded-full border border-slate-700/50">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Siap Digunakan</span>
+            <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 text-xs text-slate-400 bg-slate-800/60 px-3 py-1.5 rounded-full border border-slate-700/50">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Siap Digunakan</span>
+                </div>
             </div>
         </div>
     </header>
 
     <!-- Main Content -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-
-        <!-- Notifikasi Status -->
+        
+        <!-- Kotak Notifikasi / Pesan Status (Pengganti alert) -->
         <div id="statusToast" class="hidden mb-6 p-4 rounded-xl border flex items-center justify-between transition-all duration-300">
             <div class="flex items-center gap-3">
                 <i id="statusIcon" class="text-xl"></i>
                 <p id="statusMessage" class="text-sm font-medium"></p>
             </div>
-            <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white p-1 rounded-lg">
+            <button onclick="hideToast()" class="text-slate-400 hover:text-white p-1 rounded-lg">
                 <i class="ph ph-x text-lg"></i>
             </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-
-            <!-- Kolom Kiri: Pengaturan Suara & Emosi -->
+            
+            <!-- Kolom Kiri: Pengaturan Suara & Emosi (5 Kolom di Desktop) -->
             <div class="lg:col-span-5 space-y-6">
+                
+                <!-- Kartu Pengaturan Utama -->
                 <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-6">
                     <div class="flex items-center gap-2 border-b border-slate-800 pb-4">
                         <i class="ph-duotone ph-sliders text-brand-400 text-xl"></i>
                         <h2 class="font-semibold text-base text-white">Konfigurasi Vokal</h2>
                     </div>
 
-                    <!-- 1. Pilihan Bahasa -->
+                    <!-- 1. Dropdown Pilihan Bahasa -->
                     <div class="space-y-2">
-                        <label for="languageSelect" class="text-sm font-medium text-slate-300 flex items-center justify-between">
+                        <label for="languageSelect" class="block text-sm font-medium text-slate-300 flex items-center justify-between">
                             <span>Bahasa & Aksen</span>
                             <span class="text-xs text-brand-400 font-normal">Wajib dipilih</span>
                         </label>
@@ -130,55 +140,11 @@
                         </div>
                     </div>
 
-                    <!-- Pengaturan ElevenLabs -->
-                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <i class="ph-duotone ph-key text-brand-400 text-lg"></i>
-                                <span class="text-xs sm:text-sm font-semibold text-white">ElevenLabs API & Voice ID</span>
-                            </div>
-                            <span id="elSavedBadge" class="hidden text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">Tersimpan Otomatis</span>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label for="elevenLabsApiKey" class="block text-xs text-slate-400">Secret API Key ElevenLabs (Opsional)</label>
-                            <div class="relative">
-                                <input type="password" id="elevenLabsApiKey" placeholder="sk_..." class="w-full bg-slate-900 border border-slate-700 focus:border-brand-500 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-600 outline-none pr-9">
-                                <button type="button" onclick="toggleApiKeyVisibility()" class="absolute inset-y-0 right-0 px-2.5 text-slate-400 hover:text-white">
-                                    <i id="eyeIcon" class="ph ph-eye text-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label for="elevenLabsVoiceId" class="block text-xs text-slate-400">Custom Voice ID (Opsional)</label>
-                            <input type="text" id="elevenLabsVoiceId" placeholder="Contoh: 3mAVBNEqop5UbHtD8oxQ" class="w-full bg-slate-900 border border-slate-700 focus:border-brand-500 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-600 outline-none">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <label for="elevenLabsModel" class="block text-xs text-slate-400">Model Suara ElevenLabs</label>
-                            <select id="elevenLabsModel" onchange="toggleCustomModelInput()" class="w-full bg-slate-900 border border-slate-700 focus:border-brand-500 rounded-lg px-2.5 py-2 text-xs text-slate-200 outline-none">
-                                <option value="eleven_v4" selected>Eleven v4 (Terbaru & Paling Ekspresif)</option>
-                                <option value="eleven_turbo_v4">Eleven v4 Turbo (Terbaru, Cepat & Natural)</option>
-                                <option value="eleven_multilingual_v2">Eleven Multilingual v2 (Stabil & Natural)</option>
-                                <option value="eleven_v3">Eleven v3 (Ekspresif & Audio Tags)</option>
-                                <option value="eleven_turbo_v2_5">Eleven Turbo v2.5 (Cepat & Seimbang)</option>
-                                <option value="eleven_flash_v2_5">Eleven Flash v2.5 (Ultra Cepat / Latensi Rendah)</option>
-                                <option value="eleven_monolingual_v1">Eleven English v1 (Klasik)</option>
-                                <option value="custom">Model ID Kustom...</option>
-                            </select>
-                            <input type="text" id="customElevenLabsModel" placeholder="Masukkan Model ID kustom..." class="hidden w-full bg-slate-900 border border-slate-700 focus:border-brand-500 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-600 outline-none mt-1.5">
-                        </div>
-
-                        <button type="button" onclick="clearSavedElevenLabs()" class="w-full py-2 px-2.5 rounded-lg bg-slate-900 hover:bg-rose-950/50 border border-slate-700 hover:border-rose-800 text-slate-400 hover:text-rose-300 text-xs transition-colors">
-                            Hapus Tersimpan
-                        </button>
-                        <p class="text-[11px] text-slate-500 leading-relaxed">Jika API Key dikosongkan, aplikasi otomatis menggunakan mesin suara gratis bawaan.</p>
-                    </div>
-
-                    <!-- 2. Pilihan Karakter Suara -->
+                    <!-- 2. Pilihan Karakter Suara (Pria & Wanita) -->
                     <div class="space-y-3">
                         <label class="block text-sm font-medium text-slate-300">Karakter Suara</label>
+                        
+                        <!-- Tab Gender -->
                         <div class="grid grid-cols-2 gap-2 p-1 bg-slate-950 rounded-xl border border-slate-800">
                             <button type="button" id="tabFemale" onclick="switchGender('female')" class="py-2 px-3 rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition-all bg-brand-600 text-white shadow-sm">
                                 <i class="ph-fill ph-gender-female text-base"></i>
@@ -190,8 +156,94 @@
                             </button>
                         </div>
 
-                        <div id="femaleVoices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
-                        <div id="maleVoices" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+                        <!-- Daftar Karakter Wanita -->
+                        <div id="femaleVoices" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            <!-- Diisi via JS agar interaktif dan bersih -->
+                        </div>
+
+                        <!-- Daftar Karakter Pria -->
+                        <div id="maleVoices" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                            <!-- Diisi via JS -->
+                        </div>
+
+                        <!-- Pengaturan ElevenLabs Global & Custom Voice ID -->
+                        <div class="mt-3 pt-3 border-t border-slate-800/80">
+                            <button type="button" onclick="toggleElevenLabsPanel()" class="w-full flex items-center justify-between p-3 rounded-xl bg-slate-950/90 hover:bg-slate-950 border border-slate-800 hover:border-brand-500/40 transition-all text-left">
+                                <div class="flex items-center gap-2">
+                                    <i class="ph-fill ph-sparkle text-brand-400 text-base"></i>
+                                    <div>
+                                        <div class="text-xs font-semibold text-slate-200">ElevenLabs API & Custom Voice ID</div>
+                                        <div id="elevenLabsStatusBadge" class="text-[10px] text-slate-400">Opsional: Gunakan API Key & Custom Voice ID sendiri</div>
+                                    </div>
+                                </div>
+                                <i id="elevenLabsChevron" class="ph ph-caret-down text-slate-400 transition-transform"></i>
+                            </button>
+
+                            <!-- Kotak Info Sisa Kredit ElevenLabs -->
+                            <div id="elevenLabsCreditBox" class="hidden mt-2 p-3 rounded-xl bg-slate-950/90 border border-emerald-500/30 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5">
+                                        <i class="ph-fill ph-coins text-sm"></i>
+                                        <span>Sisa Kredit ElevenLabs</span>
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <span id="elTierBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 uppercase font-medium">Memuat...</span>
+                                        <button type="button" onclick="fetchElevenLabsCredits(true)" class="text-[10px] text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer" title="Perbarui info kredit">
+                                            <i id="elRefreshIcon" class="ph ph-arrows-clockwise text-xs"></i>
+                                            <span>Refresh</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden border border-slate-800">
+                                    <div id="elCreditProgressBar" class="bg-gradient-to-r from-emerald-500 to-brand-500 h-full transition-all duration-500" style="width: 100%"></div>
+                                </div>
+                                <div id="elCreditStatsRow" class="flex items-center justify-between text-[10px] text-slate-400">
+                                    <span>Tersisa: <strong id="elRemainingChars" class="text-emerald-400 font-semibold">-</strong> karakter</span>
+                                    <span>Terpakai: <strong id="elUsedChars" class="text-slate-300">-</strong> / <span id="elLimitChars">-</span></span>
+                                </div>
+                                <p id="elCreditErrorNote" class="hidden text-[10px] text-amber-400/90 leading-snug"></p>
+                            </div>
+
+                            <div id="elevenLabsBox" class="hidden mt-2 p-3.5 rounded-xl bg-slate-950/90 border border-brand-500/30 space-y-3">
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <label for="elevenLabsApiKey" class="block text-[11px] font-medium text-slate-300">ElevenLabs Secret API Key (<code class="text-brand-400">sk_...</code>)</label>
+                                        <button type="button" onclick="clearSavedElevenLabsSettings()" class="text-[10px] text-rose-400 hover:text-rose-300 underline cursor-pointer">Hapus Tersimpan</button>
+                                    </div>
+                                    <input type="password" id="elevenLabsApiKey" oninput="updateElevenLabsStatus()" placeholder="Tempel Secret API Key (diawali sk_...) di sini..." class="w-full bg-slate-900 border border-slate-800 focus:border-brand-500 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none">
+                                    <p class="text-[10px] text-amber-400/90 leading-snug">
+                                        Otomatis tersimpan di browser laptop Anda. Gunakan <strong>Secret Key</strong> yang diawali <code class="font-mono">sk_</code>, bukan <em>Key ID</em>.
+                                    </p>
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between">
+                                        <label for="customElevenLabsVoiceId" class="block text-[11px] font-medium text-slate-300">Custom Voice ID (Opsional)</label>
+                                        <span class="text-[10px] text-slate-500">Prioritas utama</span>
+                                    </div>
+                                    <input type="text" id="customElevenLabsVoiceId" oninput="updateElevenLabsStatus()" placeholder="Contoh: 3mAVBNEqop5UbHtD8oxQ" class="w-full bg-slate-900 border border-slate-800 focus:border-brand-500 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none font-mono">
+                                </div>
+
+                                <div class="space-y-1.5">
+                                    <label for="elevenLabsModelSelect" class="block text-[11px] font-medium text-slate-300">Model Sintesis ElevenLabs</label>
+                                    <div class="relative">
+                                        <select id="elevenLabsModelSelect" oninput="updateElevenLabsStatus()" class="w-full appearance-none bg-slate-900 border border-slate-800 focus:border-brand-500 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none cursor-pointer">
+                                            <option value="eleven_v4" selected>Eleven v4 (Terbaru & Paling Ekspresif)</option>
+                                            <option value="eleven_v4_turbo">Eleven v4 Turbo (Super Cepat & Ekspresif)</option>
+                                            <option value="eleven_v3">Eleven v3 (Dramatis & Dialog)</option>
+                                            <option value="eleven_multilingual_v2">Eleven Multilingual v2 (Stabil & Klasik)</option>
+                                            <option value="eleven_flash_v2_5">Eleven Flash v2.5 (Hemat Kredit & Cepat)</option>
+                                        </select>
+                                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+                                            <i class="ph ph-caret-down text-xs"></i>
+                                        </div>
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 leading-relaxed">
+                                        Jika <strong>API Key</strong> diisi, aplikasi otomatis memakai model terpilih di atas (mendukung penuh <strong>Eleven v4</strong> & Audio Tags emosi).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- 3. Pilihan Emosi / Vibe -->
@@ -200,18 +252,24 @@
                             <label class="block text-sm font-medium text-slate-300">Emosi & Vibe Penyampaian</label>
                             <span id="selectedVibeLabel" class="text-xs font-medium text-brand-400 bg-brand-500/10 px-2.5 py-0.5 rounded-full border border-brand-500/20">Ceria (Default)</span>
                         </div>
+                        
+                        <div id="vibeContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <!-- Tombol Vibe dirender via JS -->
+                        </div>
 
-                        <div id="vibeContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-
+                        <!-- Kustomisasi Instruksi Emosi Tambahan (Opsional) -->
                         <div class="pt-1">
-                            <input type="text" id="customVibeInput" oninput="handleCustomVibeInput()" placeholder="Atau ketik gaya khusus (misal: seperti penyiar berita)..." class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 placeholder-slate-500 outline-none transition-all">
+                            <input type="text" id="customVibeInput" placeholder="Atau ketik gaya khusus (misal: seperti penyiar berita)..." class="w-full bg-slate-950 border border-slate-800 focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 placeholder-slate-500 outline-none transition-all">
                         </div>
                     </div>
+
                 </div>
             </div>
 
-            <!-- Kolom Kanan: Narasi & Output Audio -->
+            <!-- Kolom Kanan: Kolom Narasi & Pemutar Output (7 Kolom di Desktop) -->
             <div class="lg:col-span-7 flex flex-col gap-6">
+                
+                <!-- Area Teks Narasi Tanpa Batas -->
                 <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex-grow flex flex-col">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4 mb-4">
                         <div class="flex items-center gap-2">
@@ -231,13 +289,17 @@
                         </div>
                     </div>
 
-                    <textarea
-                        id="narrativeInput"
-                        rows="9"
-                        placeholder="Tuliskan atau tempel naskah panjang Anda di sini tanpa batasan karakter...&#10;&#10;Tips: Gunakan tanda baca seperti koma (,), titik (.), tanda seru (!), atau tanda tanya (?) untuk mengatur jeda napas dan intonasi suara secara alami."
-                        class="w-full flex-grow bg-slate-950/70 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 rounded-xl p-4 text-sm sm:text-base text-slate-100 placeholder-slate-600 outline-none resize-y leading-relaxed transition-all"
-                    ></textarea>
+                    <!-- Textarea Utama -->
+                    <div class="relative flex-grow flex flex-col">
+                        <textarea 
+                            id="narrativeInput" 
+                            rows="9" 
+                            placeholder="Tuliskan atau tempel naskah panjang Anda di sini tanpa batasan karakter...&#10;&#10;Tips: Gunakan tanda baca seperti koma (,), titik (.), tanda seru (!), atau tanda tanya (?) untuk mengatur jeda napas dan intonasi suara secara alami."
+                            class="w-full flex-grow bg-slate-950/70 border border-slate-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 rounded-xl p-4 text-sm sm:text-base text-slate-100 placeholder-slate-600 outline-none resize-y leading-relaxed transition-all"
+                        ></textarea>
+                    </div>
 
+                    <!-- Footer Statistik Teks & Tombol Generate -->
                     <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div class="flex items-center gap-4 text-xs text-slate-400">
                             <div class="flex items-center gap-1.5">
@@ -254,10 +316,10 @@
                             </div>
                         </div>
 
-                        <button
-                            type="button"
-                            id="generateBtn"
-                            onclick="generateSpeech()"
+                        <button 
+                            type="button" 
+                            id="generateBtn" 
+                            onclick="generateSpeech()" 
                             class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 active:scale-[0.98] text-white font-semibold text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <i id="generateIcon" class="ph-fill ph-play-circle text-xl"></i>
@@ -266,7 +328,7 @@
                     </div>
                 </div>
 
-                <!-- Output Audio -->
+                <!-- Panel Hasil Audio & Unduhan (WAV & MP3) -->
                 <div id="outputSection" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl transition-all">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2.5">
@@ -279,6 +341,7 @@
                             </div>
                         </div>
 
+                        <!-- Indikator Animasi Gelombang saat loading/playing -->
                         <div id="waveVisualizer" class="hidden flex items-center gap-1 h-6 px-3 bg-slate-950 rounded-full border border-slate-800">
                             <span class="wave-bar w-1 h-3 bg-brand-400 rounded-full"></span>
                             <span class="wave-bar w-1 h-4 bg-brand-500 rounded-full"></span>
@@ -288,15 +351,17 @@
                         </div>
                     </div>
 
+                    <!-- Pemutar Audio -->
                     <div class="bg-slate-950 border border-slate-800/90 rounded-xl p-3 sm:p-4 mb-4">
                         <audio id="audioPlayer" controls class="w-full h-10 outline-none rounded-lg"></audio>
                     </div>
 
+                    <!-- Tombol Unduh Format WAV & MP3 -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <button
-                            type="button"
-                            id="downloadWavBtn"
-                            onclick="downloadAudio('wav')"
+                        <button 
+                            type="button" 
+                            id="downloadWavBtn" 
+                            onclick="downloadAudio('wav')" 
                             disabled
                             class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 disabled:border-slate-800 border border-slate-700 text-white font-medium text-sm flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:cursor-not-allowed group"
                         >
@@ -307,10 +372,10 @@
                             </div>
                         </button>
 
-                        <button
-                            type="button"
-                            id="downloadMp3Btn"
-                            onclick="downloadAudio('mp3')"
+                        <button 
+                            type="button" 
+                            id="downloadMp3Btn" 
+                            onclick="downloadAudio('mp3')" 
                             disabled
                             class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 disabled:border-slate-800 border border-slate-700 text-white font-medium text-sm flex items-center justify-center gap-2.5 transition-all cursor-pointer disabled:cursor-not-allowed group"
                         >
@@ -322,56 +387,56 @@
                         </button>
                     </div>
                 </div>
-            </div>
 
+            </div>
         </div>
     </main>
 
+    <!-- Footer -->
     <footer class="border-t border-slate-900 py-5 text-center text-xs text-slate-500">
         <p>SuaraAI Studio &bull; Konversi Teks ke Suara Alami & Ekspresif dengan Dukungan Ekspor WAV & MP3</p>
     </footer>
 
+    <!-- Logika Aplikasi -->
     <script>
+        // --- 1. KONFIGURASI DATA SUARA & VIBE ---
         const VOICES = {
             female: [
-                { id: 'Aoede', name: 'Ayu (Aoede)', desc: 'Hangat, ramah & alami', badge: 'Populer', pitch: 1.15, rate: 1.0 },
-                { id: 'Kore', name: 'Citra (Kore)', desc: 'Tegas, jelas & profesional', badge: 'Narator', pitch: 1.05, rate: 0.98 },
-                { id: 'Leda', name: 'Dinda (Leda)', desc: 'Muda, ringan & ceria', badge: 'Kasual', pitch: 1.25, rate: 1.05 },
-                { id: 'Zephyr', name: 'Sari (Zephyr)', desc: 'Cerah, lembut & menenangkan', badge: 'Puitis', pitch: 1.1, rate: 0.92 },
-                { id: 'Callirrhoe', name: 'Nadia (Callirrhoe)', desc: 'Lembut, santai & akrab', badge: 'Podcast', pitch: 1.12, rate: 0.99 },
-                { id: 'Autonoe', name: 'Laras (Autonoe)', desc: 'Cerah, optimis & ekspresif', badge: 'Iklan', pitch: 1.20, rate: 1.04 }
+                { id: 'Aoede', name: 'Ayu (Aoede)', desc: 'Hangat, ramah & alami', badge: 'Populer', elevenLabsId: 'EXAVITQu4vr4xnSDxMaL' },
+                { id: 'Kore', name: 'Citra (Kore)', desc: 'Tegas, jelas & profesional', badge: 'Narator', elevenLabsId: '21m00Tcm4TlvDq8ikWAM' },
+                { id: 'Leda', name: 'Dinda (Leda)', desc: 'Muda, ringan & ceria', badge: 'Kasual', elevenLabsId: 'jBpfuIE2acCO8z3wKNLl' },
+                { id: 'Zephyr', name: 'Sari (Zephyr)', desc: 'Cerah, lembut & menenangkan', badge: 'Puitis', elevenLabsId: 'MF3mGyEYCl7XYWbV9V6O' }
             ],
             male: [
-                { id: 'zephlyn', apiVoice: 'Schedar', name: 'Zephlyn', desc: 'Pria muda Indonesia, tenang, netral & terukur', badge: 'Favorit', pitch: 0.92, rate: 0.97, stylePrompt: 'dengan karakter suara pria muda Indonesia yang tenang, netral, terukur, artikulasi sangat jernih, dan tempo stabil seperti narator profesional' },
-                { id: 'Puck', apiVoice: 'Puck', name: 'Bima (Puck)', desc: 'Bersemangat, dinamis & segar', badge: 'Populer', pitch: 0.98, rate: 1.05 },
-                { id: 'Charon', apiVoice: 'Charon', name: 'Arif (Charon)', desc: 'Berwibawa, dalam & informatif', badge: 'Dokumenter', pitch: 0.80, rate: 0.94 },
-                { id: 'Fenrir', apiVoice: 'Fenrir', name: 'Reza (Fenrir)', desc: 'Ekspresif, kuat & dramatis', badge: 'Cerita', pitch: 0.85, rate: 1.0 },
-                { id: 'Orus', apiVoice: 'Orus', name: 'Dimas (Orus)', desc: 'Tenang, stabil & meyakinkan', badge: 'Profesional', pitch: 0.88, rate: 0.96 },
-                { id: 'Enceladus', apiVoice: 'Enceladus', name: 'Raka (Enceladus)', desc: 'Halus, bernapas & intim', badge: 'ASMR/Puisi', pitch: 0.86, rate: 0.91 }
+                { id: 'zephlyn', apiVoice: 'Schedar', name: 'Zephlyn', desc: 'Pria muda Indonesia, tenang, netral & terukur', badge: 'ElevenLabs', elevenLabsId: '3mAVBNEqop5UbHtD8oxQ', stylePrompt: 'dengan karakter suara pria muda Indonesia yang tenang, netral, terukur, artikulasi sangat jernih, dan tempo stabil seperti narator profesional' },
+                { id: 'Puck', apiVoice: 'Puck', name: 'Bima (Puck)', desc: 'Bersemangat, dinamis & segar', badge: 'Populer', elevenLabsId: 'TxGEqnHWrfWFTfGW9XjX' },
+                { id: 'Charon', apiVoice: 'Charon', name: 'Arif (Charon)', desc: 'Berwibawa, dalam & informatif', badge: 'Dokumenter', elevenLabsId: 'VR6AewLTigWG4xSOukaG' },
+                { id: 'Fenrir', apiVoice: 'Fenrir', name: 'Reza (Fenrir)', desc: 'Ekspresif, kuat & dramatis', badge: 'Cerita', elevenLabsId: 'pNInz6obpgDQGcFmaJgB' },
+                { id: 'Orus', apiVoice: 'Orus', name: 'Dimas (Orus)', desc: 'Tenang, stabil & meyakinkan', badge: 'Profesional', elevenLabsId: 'yoZ06aMxZJJ28mfd3POQ' }
             ]
         };
 
         const VIBES = [
-            { id: 'ceria', label: 'Ceria', icon: 'ph-smiley', pitchMod: 0.12, rateMod: 0.08, v3Tag: '[cheerfully, excited]', prompt: 'dengan nada yang sangat ceria, antusias, penuh energi positif, dan tersenyum' },
-            { id: 'sedih', label: 'Sedih', icon: 'ph-cloud-rain', pitchMod: -0.10, rateMod: -0.14, v3Tag: '[sadly, melancholic]', prompt: 'dengan nada yang sedih, sendu, lirih, penuh empati, dan menyentuh hati' },
-            { id: 'puitis', label: 'Puitis', icon: 'ph-feather', pitchMod: 0.02, rateMod: -0.12, v3Tag: '[poetically, softly]', prompt: 'dengan gaya puitis, lembut, berirama indah, penuh penghayatan, dan dramatis' },
-            { id: 'tenang', label: 'Tenang', icon: 'ph-coffee', pitchMod: -0.04, rateMod: -0.08, v3Tag: '[calmly, soothing]', prompt: 'dengan nada yang tenang, santai, lembut, dan menenangkan pikiran' },
-            { id: 'serius', label: 'Serius / Berita', icon: 'ph-broadcast', pitchMod: -0.05, rateMod: 0.02, v3Tag: '[seriously, authoritative]', prompt: 'dengan gaya penyiar profesional yang serius, tegas, berwibawa, dan artikulasi jelas' },
-            { id: 'berbisik', label: 'Berbisik / Misterius', icon: 'ph-eye-closed', pitchMod: -0.08, rateMod: -0.15, volume: 0.55, v3Tag: '[whispers, mysteriously]', prompt: 'dengan suara berbisik pelan, intim, dan sedikit misterius' },
-            { id: 'marah', label: 'Marah / Tegas', icon: 'ph-fire', pitchMod: -0.06, rateMod: 0.12, v3Tag: '[angrily, intensely]', prompt: 'dengan nada marah, tegas, berapi-api, penuh penekanan emosi, dan lantang' },
-            { id: 'takut', label: 'Takut / Cemas', icon: 'ph-warning', pitchMod: 0.15, rateMod: 0.14, v3Tag: '[nervously, anxiously]', prompt: 'dengan suara gemetar, cemas, panik, tegang, dan terengah-engah' },
-            { id: 'romantis', label: 'Romantis / Hangat', icon: 'ph-heart', pitchMod: 0.03, rateMod: -0.10, v3Tag: '[warmly, affectionately]', prompt: 'dengan suara lembut, romantis, penuh kasih sayang, hangat, dan menyentuh' },
-            { id: 'mendongeng', label: 'Mendongeng', icon: 'ph-book-open-text', pitchMod: 0.06, rateMod: -0.05, v3Tag: '[storytelling, expressive]', prompt: 'dengan gaya bercerita dongeng yang ekspresif, imajinatif, hidup, dan memikat pendengar' },
-            { id: 'motivasi', label: 'Motivasi / Epik', icon: 'ph-megaphone', pitchMod: 0.04, rateMod: 0.06, v3Tag: '[inspiringly, passionately]', prompt: 'dengan suara menggelegar, penuh semangat juang, inspiratif, dan membakar motivasi' },
-            { id: 'santai', label: 'Santai / Podcast', icon: 'ph-microphone-stage', pitchMod: 0.0, rateMod: 0.0, v3Tag: '[casually, conversational]', prompt: 'dengan gaya obrolan podcast yang sangat santai, kasual, akrab, dan mengalir alami' }
+            { id: 'ceria', label: 'Ceria', icon: 'ph-smiley', prompt: 'dengan nada yang sangat ceria, antusias, penuh energi positif, dan tersenyum' },
+            { id: 'sedih', label: 'Sedih', icon: 'ph-cloud-rain', prompt: 'dengan nada yang sedih, sendu, lirih, penuh empati, dan menyentuh hati' },
+            { id: 'puitis', label: 'Puitis', icon: 'ph-feather', prompt: 'dengan gaya puitis, lembut, berirama indah, penuh penghayatan, dan dramatis' },
+            { id: 'tenang', label: 'Tenang', icon: 'ph-coffee', prompt: 'dengan nada yang tenang, santai, lembut, dan menenangkan pikiran' },
+            { id: 'serius', label: 'Serius / Berita', icon: 'ph-broadcast', prompt: 'dengan gaya penyiar profesional yang serius, tegas, berwibawa, dan artikulasi jelas' },
+            { id: 'berbisik', label: 'Berbisik / Misterius', icon: 'ph-eye-closed', prompt: 'dengan suara berbisik pelan, intim, dan sedikit misterius' },
+            { id: 'marah', label: 'Marah / Tegas', icon: 'ph-fire', prompt: 'dengan nada marah, tegas, berapi-api, penuh penekanan emosi, dan lantang' },
+            { id: 'takut', label: 'Takut / Cemas', icon: 'ph-warning', prompt: 'dengan suara gemetar, cemas, panik, tegang, dan terengah-engah' },
+            { id: 'romantis', label: 'Romantis / Hangat', icon: 'ph-heart', prompt: 'dengan suara lembut, romantis, penuh kasih sayang, hangat, dan menyentuh' },
+            { id: 'mendongeng', label: 'Mendongeng', icon: 'ph-book-open-text', prompt: 'dengan gaya bercerita dongeng yang ekspresif, imajinatif, hidup, dan memikat pendengar' },
+            { id: 'motivasi', label: 'Motivasi / Epik', icon: 'ph-megaphone', prompt: 'dengan suara menggelegar, penuh semangat juang, inspiratif, dan membakar motivasi' },
+            { id: 'santai', label: 'Santai / Podcast', icon: 'ph-microphone-stage', prompt: 'dengan gaya obrolan podcast yang sangat santai, kasual, akrab, dan mengalir alami' }
         ];
 
+        // --- 2. STATE APLIKASI ---
         let currentGender = 'female';
         let selectedVoiceId = 'Aoede';
         let selectedVibeId = 'ceria';
-        let availableBrowserVoices = [];
-        let sharedAudioContext = null;
-
+        
+        // Menyimpan data audio mentah (PCM16 & SampleRate) untuk ekspor WAV dan MP3
         let currentAudioState = {
             pcm16: null,
             sampleRate: 24000,
@@ -380,116 +445,77 @@
             filenameBase: 'suara-ai'
         };
 
-        function getAudioContext() {
-            if (!sharedAudioContext) {
-                sharedAudioContext = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (sharedAudioContext.state === 'suspended') {
-                sharedAudioContext.resume().catch(() => {});
-            }
-            return sharedAudioContext;
-        }
-
+        // --- 3. INISIALISASI UI ---
         document.addEventListener('DOMContentLoaded', () => {
+            loadSavedElevenLabsSettings();
             renderVoices();
             renderVibes();
             setupTextCounter();
-            initBrowserVoices();
-            loadSavedElevenLabs();
-
+            
+            // Event listener untuk visualizer saat audio diputar/dijeda
             const audioPlayer = document.getElementById('audioPlayer');
             const waveVisualizer = document.getElementById('waveVisualizer');
-
+            
             audioPlayer.addEventListener('play', () => waveVisualizer.classList.remove('hidden'));
             audioPlayer.addEventListener('pause', () => waveVisualizer.classList.add('hidden'));
             audioPlayer.addEventListener('ended', () => waveVisualizer.classList.add('hidden'));
         });
 
-        function loadSavedElevenLabs() {
-            const apiKeyInput = document.getElementById('elevenLabsApiKey');
-            const voiceIdInput = document.getElementById('elevenLabsVoiceId');
-            const modelSelect = document.getElementById('elevenLabsModel');
-            const customModelInput = document.getElementById('customElevenLabsModel');
-
-            apiKeyInput.value = localStorage.getItem('suaraai_el_api_key') || '';
-            voiceIdInput.value = localStorage.getItem('suaraai_el_voice_id') || '';
-            modelSelect.value = localStorage.getItem('suaraai_el_model') || 'eleven_v4';
-            customModelInput.value = localStorage.getItem('suaraai_el_custom_model') || '';
-
-            toggleCustomModelInput();
-            updateSavedBadge();
-
-            const saveHandler = () => {
-                localStorage.setItem('suaraai_el_api_key', apiKeyInput.value.trim());
-                localStorage.setItem('suaraai_el_voice_id', voiceIdInput.value.trim());
-                localStorage.setItem('suaraai_el_model', modelSelect.value);
-                localStorage.setItem('suaraai_el_custom_model', customModelInput.value.trim());
-                updateSavedBadge();
-            };
-
-            apiKeyInput.addEventListener('input', saveHandler);
-            voiceIdInput.addEventListener('input', saveHandler);
-            modelSelect.addEventListener('change', saveHandler);
-            customModelInput.addEventListener('input', saveHandler);
-        }
-
-        function toggleCustomModelInput() {
-            const modelSelect = document.getElementById('elevenLabsModel');
-            const customModelInput = document.getElementById('customElevenLabsModel');
-            customModelInput.classList.toggle('hidden', modelSelect.value !== 'custom');
-        }
-
-        function updateSavedBadge() {
-            const hasData = Boolean(
-                document.getElementById('elevenLabsApiKey').value.trim() ||
-                document.getElementById('elevenLabsVoiceId').value.trim()
-            );
-            document.getElementById('elSavedBadge').classList.toggle('hidden', !hasData);
-        }
-
-        function toggleApiKeyVisibility() {
-            const input = document.getElementById('elevenLabsApiKey');
-            const icon = document.getElementById('eyeIcon');
-            const isPassword = input.type === 'password';
-            input.type = isPassword ? 'text' : 'password';
-            icon.className = isPassword ? 'ph ph-eye-slash text-sm' : 'ph ph-eye text-sm';
-        }
-
-        function clearSavedElevenLabs() {
-            ['suaraai_el_api_key', 'suaraai_el_voice_id', 'suaraai_el_model', 'suaraai_el_custom_model']
-                .forEach(key => localStorage.removeItem(key));
-
+        function clearSavedElevenLabsSettings() {
+            try {
+                localStorage.removeItem('suaraai_el_api_key');
+                localStorage.removeItem('suaraai_el_voice_id');
+                localStorage.removeItem('suaraai_el_model');
+            } catch (e) {}
             document.getElementById('elevenLabsApiKey').value = '';
-            document.getElementById('elevenLabsVoiceId').value = '';
-            document.getElementById('elevenLabsModel').value = 'eleven_v4';
-            document.getElementById('customElevenLabsModel').value = '';
-            toggleCustomModelInput();
-            updateSavedBadge();
-            showToast('API Key, Voice ID, dan pengaturan model ElevenLabs berhasil dihapus.', 'info');
+            document.getElementById('customElevenLabsVoiceId').value = '';
+            document.getElementById('elevenLabsModelSelect').value = 'eleven_v4';
+            document.getElementById('elevenLabsCreditBox').classList.add('hidden');
+            updateElevenLabsStatus();
+            showToast('API Key dan pengaturan ElevenLabs tersimpan berhasil dihapus dari browser.', 'info');
         }
 
-        function initBrowserVoices() {
-            if ('speechSynthesis' in window) {
-                const load = () => {
-                    availableBrowserVoices = window.speechSynthesis.getVoices();
-                };
-                load();
-                window.speechSynthesis.onvoiceschanged = load;
-            }
+        function loadSavedElevenLabsSettings() {
+            try {
+                const savedKey = localStorage.getItem('suaraai_el_api_key');
+                const savedVoiceId = localStorage.getItem('suaraai_el_voice_id');
+                const savedModel = localStorage.getItem('suaraai_el_model');
+                if (savedKey) document.getElementById('elevenLabsApiKey').value = savedKey;
+                if (savedVoiceId) {
+                    document.getElementById('customElevenLabsVoiceId').value = savedVoiceId;
+                }
+                if (savedModel) document.getElementById('elevenLabsModelSelect').value = savedModel;
+                updateElevenLabsStatus();
+            } catch (e) {}
         }
+
+        // Pastikan perubahan pada input API Key dan Custom Voice ID langsung tersimpan pada setiap event (input, change, paste, blur)
+        document.addEventListener('DOMContentLoaded', () => {
+            ['elevenLabsApiKey', 'customElevenLabsVoiceId', 'elevenLabsModelSelect'].forEach(elId => {
+                const el = document.getElementById(elId);
+                if (el) {
+                    ['input', 'change', 'paste', 'blur'].forEach(evtName => {
+                        el.addEventListener(evtName, () => setTimeout(updateElevenLabsStatus, 10));
+                    });
+                }
+            });
+        });
 
         function renderVoices() {
-            document.getElementById('femaleVoices').innerHTML = VOICES.female.map(v => createVoiceCard(v)).join('');
-            document.getElementById('maleVoices').innerHTML = VOICES.male.map(v => createVoiceCard(v)).join('');
+            const femaleContainer = document.getElementById('femaleVoices');
+            const maleContainer = document.getElementById('maleVoices');
+
+            femaleContainer.innerHTML = VOICES.female.map(v => createVoiceCard(v)).join('');
+            maleContainer.innerHTML = VOICES.male.map(v => createVoiceCard(v)).join('');
         }
 
         function createVoiceCard(voice) {
             const isSelected = voice.id === selectedVoiceId;
             return `
                 <div onclick="selectVoice('${voice.id}')" class="cursor-pointer p-3 rounded-xl border transition-all ${
-                    isSelected
-                        ? 'bg-brand-600/15 border-brand-500 shadow-sm shadow-brand-500/10'
-                        : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+                    isSelected 
+                    ? 'bg-brand-600/15 border-brand-500 shadow-sm shadow-brand-500/10' 
+                    : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
                 }">
                     <div class="flex items-center justify-between mb-1">
                         <span class="font-semibold text-xs sm:text-sm ${isSelected ? 'text-white' : 'text-slate-200'}">${voice.name}</span>
@@ -514,6 +540,7 @@
                 femaleContainer.classList.add('grid');
                 maleContainer.classList.add('hidden');
                 maleContainer.classList.remove('grid');
+                // Pilih default suara wanita pertama jika sebelumnya pria
                 if (!VOICES.female.some(v => v.id === selectedVoiceId)) {
                     selectedVoiceId = VOICES.female[0].id;
                 }
@@ -524,6 +551,7 @@
                 maleContainer.classList.add('grid');
                 femaleContainer.classList.add('hidden');
                 femaleContainer.classList.remove('grid');
+                // Pilih default suara pria pertama jika sebelumnya wanita
                 if (!VOICES.male.some(v => v.id === selectedVoiceId)) {
                     selectedVoiceId = VOICES.male[0].id;
                 }
@@ -533,18 +561,138 @@
 
         function selectVoice(voiceId) {
             selectedVoiceId = voiceId;
+            if (voiceId === 'zephlyn') {
+                const box = document.getElementById('elevenLabsBox');
+                const chevron = document.getElementById('elevenLabsChevron');
+                box.classList.remove('hidden');
+                chevron.classList.add('rotate-180');
+            }
+            updateElevenLabsStatus();
             renderVoices();
         }
 
+        function toggleElevenLabsPanel() {
+            const box = document.getElementById('elevenLabsBox');
+            const chevron = document.getElementById('elevenLabsChevron');
+            box.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function updateElevenLabsStatus() {
+            const apiKey = document.getElementById('elevenLabsApiKey').value.trim();
+            const customId = document.getElementById('customElevenLabsVoiceId').value.trim();
+            const modelId = document.getElementById('elevenLabsModelSelect')?.value || 'eleven_v4';
+            const badge = document.getElementById('elevenLabsStatusBadge');
+
+            // Auto-save ke localStorage browser
+            try {
+                if (apiKey) localStorage.setItem('suaraai_el_api_key', apiKey);
+                else localStorage.removeItem('suaraai_el_api_key');
+
+                if (customId) localStorage.setItem('suaraai_el_voice_id', customId);
+                else localStorage.removeItem('suaraai_el_voice_id');
+
+                localStorage.setItem('suaraai_el_model', modelId);
+            } catch (e) {}
+
+            if (apiKey) {
+                if (!apiKey.startsWith('sk_')) {
+                    badge.textContent = 'Format salah: API Key ElevenLabs harus diawali sk_ (bukan Key ID)';
+                    badge.className = 'text-[10px] text-rose-400 font-medium';
+                    document.getElementById('elevenLabsCreditBox').classList.add('hidden');
+                    return;
+                }
+                badge.textContent = customId
+                    ? `Aktif & Tersimpan (${modelId}) • Custom ID: ${customId.slice(0, 10)}...`
+                    : `Aktif & Tersimpan (${modelId}) • Siap digunakan`;
+                badge.className = 'text-[10px] text-emerald-400 font-medium';
+                fetchElevenLabsCredits(false);
+            } else {
+                badge.textContent = 'Opsional: Gunakan API Key & Custom Voice ID sendiri';
+                badge.className = 'text-[10px] text-slate-400';
+                document.getElementById('elevenLabsCreditBox').classList.add('hidden');
+            }
+        }
+
+        // Mengambil info sisa kredit & paket langganan langsung dari akun ElevenLabs
+        let lastCheckedApiKey = '';
+        async function fetchElevenLabsCredits(forceRefresh = false) {
+            const apiKey = document.getElementById('elevenLabsApiKey').value.trim();
+            const creditBox = document.getElementById('elevenLabsCreditBox');
+            if (!apiKey || !apiKey.startsWith('sk_')) {
+                creditBox.classList.add('hidden');
+                return;
+            }
+
+            // Langsung tampilkan kotak kredit agar terlihat jelas oleh pengguna
+            creditBox.classList.remove('hidden');
+            if (!forceRefresh && apiKey === lastCheckedApiKey) return;
+
+            const refreshIcon = document.getElementById('elRefreshIcon');
+            const errorNote = document.getElementById('elCreditErrorNote');
+            const statsRow = document.getElementById('elCreditStatsRow');
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+            errorNote.classList.add('hidden');
+
+            try {
+                const res = await fetch('https://api.elevenlabs.io/v1/user/subscription', {
+                    method: 'GET',
+                    headers: { 'xi-api-key': apiKey }
+                });
+                if (!res.ok) {
+                    document.getElementById('elTierBadge').textContent = 'Terbatas';
+                    statsRow.classList.add('hidden');
+                    errorNote.textContent = res.status === 401
+                        ? 'API Key tidak valid atau belum memiliki izin baca saldo (user_read).'
+                        : `Gagal memuat saldo (Kode ${res.status}). Klik Refresh untuk mencoba lagi.`;
+                    errorNote.classList.remove('hidden');
+                    return;
+                }
+
+                const data = await res.json();
+                lastCheckedApiKey = apiKey;
+                statsRow.classList.remove('hidden');
+                errorNote.classList.add('hidden');
+
+                const used = data.character_count ?? 0;
+                const limit = data.character_limit ?? 0;
+                const remaining = Math.max(0, limit - used);
+                const remainingPercent = limit > 0 ? Math.min(100, Math.max(0, (remaining / limit) * 100)) : 0;
+
+                document.getElementById('elTierBadge').textContent = data.tier || 'Aktif';
+                document.getElementById('elRemainingChars').textContent = remaining.toLocaleString('id-ID');
+                document.getElementById('elUsedChars').textContent = used.toLocaleString('id-ID');
+                document.getElementById('elLimitChars').textContent = limit.toLocaleString('id-ID');
+
+                const bar = document.getElementById('elCreditProgressBar');
+                bar.style.width = `${remainingPercent.toFixed(1)}%`;
+                if (remainingPercent < 15) {
+                    bar.className = 'bg-rose-500 h-full transition-all duration-500';
+                } else if (remainingPercent < 40) {
+                    bar.className = 'bg-amber-400 h-full transition-all duration-500';
+                } else {
+                    bar.className = 'bg-gradient-to-r from-emerald-500 to-brand-500 h-full transition-all duration-500';
+                }
+            } catch (e) {
+                console.warn('Gagal memeriksa kredit ElevenLabs:', e);
+                document.getElementById('elTierBadge').textContent = 'Offline';
+                errorNote.textContent = 'Tidak dapat terhubung ke server ElevenLabs untuk mengecek saldo.';
+                errorNote.classList.remove('hidden');
+            } finally {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+            }
+        }
+
+        // Render pilihan emosi/vibe
         function renderVibes() {
             const container = document.getElementById('vibeContainer');
             container.innerHTML = VIBES.map(vibe => {
                 const isSelected = vibe.id === selectedVibeId;
                 return `
                     <button type="button" onclick="selectVibe('${vibe.id}')" class="p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all ${
-                        isSelected
-                            ? 'bg-brand-600/20 border-brand-500 text-white font-medium'
-                            : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                        isSelected 
+                        ? 'bg-brand-600/20 border-brand-500 text-white font-medium' 
+                        : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
                     }">
                         <i class="ph-duotone ${vibe.icon} text-base ${isSelected ? 'text-brand-400' : 'text-slate-500'}"></i>
                         <span class="text-xs truncate">${vibe.label}</span>
@@ -562,14 +710,7 @@
             renderVibes();
         }
 
-        function handleCustomVibeInput() {
-            const customVal = document.getElementById('customVibeInput').value.trim();
-            const vibeObj = VIBES.find(v => v.id === selectedVibeId);
-            document.getElementById('selectedVibeLabel').textContent = customVal
-                ? `Kustom: ${customVal}`
-                : (vibeObj ? (vibeObj.id === 'ceria' ? 'Ceria (Default)' : vibeObj.label) : 'Kustom');
-        }
-
+        // Penghitung karakter & kata tanpa batas
         function setupTextCounter() {
             const textarea = document.getElementById('narrativeInput');
             const charCount = document.getElementById('charCount');
@@ -585,18 +726,18 @@
 
         function insertSampleText() {
             const samples = {
-                ceria: "Halo semuanya! Selamat datang kembali di saluran kami. Hari ini cuaca sangat cerah, dan aku punya kabar luar biasa yang pasti akan membuat harimu semakin bersemangat!",
-                sedih: "Hujan turun perlahan membasahi jendela kamar yang sepi. Aku menatap foto lama di atas meja, teringat semua kenangan indah yang kini hanya tersisa dalam ingatan.",
-                puitis: "Di bawah langit senja yang memerah jingga, angin berbisik lembut membawa rindu yang tak bertepi. Setiap daun yang gugur adalah kisah abadi.",
-                tenang: "Tarik napas dalam-dalam... dan hembuskan perlahan. Biarkan semua beban pikiranmu mengalir pergi bersama udara.",
-                serius: "Informasi terkini melaporkan bahwa perkembangan teknologi kecerdasan buatan di Indonesia mengalami peningkatan signifikan sepanjang tahun ini.",
-                berbisik: "Sst... jangan bersuara terlalu keras. Dengarkan baik-baik langkah kaki di balik pintu itu.",
-                marah: "Cukup! Aku sudah terlalu lama bersabar menghadapi alasan yang tidak masuk akal ini!",
-                takut: "Tunggu... kamu dengar suara itu barusan? Pintunya terkunci dari luar dan lampu di lorong tiba-tiba padam.",
-                romantis: "Terima kasih sudah selalu ada di sisiku, melewati setiap musim bersama dengan penuh kehangatan.",
-                mendongeng: "Pada zaman dahulu kala, di balik pegunungan berkabut yang tinggi, berdirilah sebuah kerajaan tersembunyi.",
-                motivasi: "Jangan pernah menyerah hanya karena hari ini terasa berat! Setiap langkah kecil hari ini adalah fondasi menuju kemenangan besar.",
-                santai: "Halo guys, balik lagi bareng aku di obrolan santai hari ini. Sambil ngopi, yuk kita bahas topik seru yang lagi ramai."
+                ceria: "Halo semuanya! Selamat datang kembali di saluran kami. Hari ini cuaca sangat cerah, dan aku punya kabar luar biasa yang pasti akan membuat harimu semakin bersemangat! Mari kita mulai petualangan baru ini bersama-sama!",
+                sedih: "Hujan turun perlahan membasahi jendela kamar yang sepi. Aku menatap foto lama di atas meja, teringat semua kenangan indah yang kini hanya tersisa dalam ingatan. Rasanya begitu berat untuk mengucapkan selamat tinggal.",
+                puitis: "Di bawah langit senja yang memerah jingga, angin berbisik lembut membawa rindu yang tak bertepi. Setiap daun yang gugur adalah kisah, dan setiap detik yang berlalu adalah puisi yang tertulis abadi di dalam kalbu.",
+                tenang: "Tarik napas dalam-dalam... dan hembuskan perlahan. Biarkan semua beban pikiranmu mengalir pergi bersama udara. Saat ini, tidak ada yang perlu kamu khawatirkan. Nikmati ketenangan di sekitarmu.",
+                serius: "Pemirsa, informasi terkini melaporkan bahwa perkembangan teknologi kecerdasan buatan di Indonesia mengalami peningkatan signifikan sepanjang tahun ini. Pemerintah terus mendorong inovasi digital di berbagai sektor strategis.",
+                berbisik: "Sst... jangan bersuara terlalu keras. Dengarkan baik-baik langkah kaki di balik pintu itu. Ada sebuah rahasia besar yang tersembunyi di ruangan ini, dan hanya kita berdua yang mengetahuinya.",
+                marah: "Cukup! Aku sudah terlalu lama bersabar menghadapi semua alasan yang tidak masuk akal ini. Mulai detik ini, aku tidak akan membiarkan siapa pun meremehkan kerja keras kita lagi!",
+                takut: "Tunggu... kamu dengar suara itu barusan? Pintunya terkunci dari luar, dan lampu di lorong tiba-tiba padam. Kita harus segera mencari jalan keluar dari tempat ini sekarang juga!",
+                romantis: "Terima kasih sudah selalu ada di sisiku, melewati setiap musim bersama. Di antara jutaan bintang di langit malam, senyummu tetap menjadi cahaya paling hangat yang menuntunku pulang.",
+                mendongeng: "Pada zaman dahulu kala, di balik pegunungan berkabut yang tinggi, berdirilah sebuah kerajaan tersembunyi di mana para burung dapat berbicara dan sungai mengalirkan air berwarna keemasan.",
+                motivasi: "Jangan pernah menyerah hanya karena hari ini terasa berat! Setiap langkah kecil yang kamu ambil hari ini adalah fondasi menuju kemenangan besar yang sedang menantimu di garis akhir!",
+                santai: "Halo guys, balik lagi bareng aku di obrolan santai malam ini. Sambil ngopi atau rebahan, yuk kita bahas topik seru yang belakangan ini lagi ramai banget dibicarakan orang-orang."
             };
             const textarea = document.getElementById('narrativeInput');
             textarea.value = samples[selectedVibeId] || samples.ceria;
@@ -610,6 +751,7 @@
             textarea.focus();
         }
 
+        // --- 4. NOTIFIKASI UI (PENGGANTI ALERT) ---
         function showToast(message, type = 'info') {
             const toast = document.getElementById('statusToast');
             const icon = document.getElementById('statusIcon');
@@ -637,10 +779,13 @@
             document.getElementById('statusToast').classList.add('hidden');
         }
 
+        // --- 5. PEMECAH TEKS PANJANG (MENDUKUNG NARASI TANPA BATAS KARAKTER) ---
+        // Memecah teks yang sangat panjang berdasarkan kalimat agar API TTS dapat memproses tanpa batas panjang
         function splitTextIntoChunks(text, maxChars = 1200) {
             if (text.length <= maxChars) return [text];
 
             const chunks = [];
+            // Pisahkan berdasarkan paragraf terlebih dahulu
             const paragraphs = text.split(/\n+/);
             let currentChunk = '';
 
@@ -652,9 +797,11 @@
                         chunks.push(currentChunk.trim());
                         currentChunk = '';
                     }
+                    // Jika satu paragraf lebih panjang dari maxChars, pecah per kalimat
                     const sentences = para.match(/[^.!?]+[.!?]*\s*/g) || [para];
                     for (const sentence of sentences) {
                         if (sentence.length > maxChars) {
+                            // Jika satu kalimat sangat panjang tanpa tanda baca, potong per kata
                             const words = sentence.split(/\s+/);
                             for (const word of words) {
                                 if ((currentChunk + ' ' + word).length <= maxChars) {
@@ -679,7 +826,8 @@
             return chunks;
         }
 
-        async function fetchWithRetry(url, options, maxRetries = 2) {
+        // --- 6. INTEGRASI GEMINI TTS API ---
+        async function fetchWithRetry(url, options, maxRetries = 4) {
             let delay = 1000;
             for (let attempt = 0; attempt <= maxRetries; attempt++) {
                 try {
@@ -688,7 +836,7 @@
                         return await response.json();
                     }
                     if (response.status === 429 || response.status >= 500) {
-                        if (attempt === maxRetries) throw new Error(`Server sibuk (Kode: ${response.status}).`);
+                        if (attempt === maxRetries) throw new Error(`Server sibuk (Kode: ${response.status}). Silakan coba lagi.`);
                     } else {
                         const errData = await response.json().catch(() => ({}));
                         throw new Error(errData?.error?.message || `Gagal memproses permintaan (${response.status})`);
@@ -713,12 +861,14 @@
             const customVibe = document.getElementById('customVibeInput').value.trim();
             const vibeObj = VIBES.find(v => v.id === selectedVibeId);
             const selectedVoiceObj = [...VOICES.female, ...VOICES.male].find(v => v.id === selectedVoiceId);
+            const elevenLabsApiKey = document.getElementById('elevenLabsApiKey')?.value.trim();
 
             const baseStyle = selectedVoiceObj?.stylePrompt ? `${selectedVoiceObj.stylePrompt}, ` : '';
-            const emotionInstruction = customVibe
-                ? `${baseStyle}dengan gaya ${customVibe}`
+            const emotionInstruction = customVibe 
+                ? `${baseStyle}dengan gaya ${customVibe}` 
                 : (vibeObj ? `${baseStyle}${vibeObj.prompt}` : `${baseStyle}dengan nada alami`);
 
+            // Kunci UI selama proses berlangsung
             const btn = document.getElementById('generateBtn');
             const btnText = document.getElementById('generateBtnText');
             const btnIcon = document.getElementById('generateIcon');
@@ -734,52 +884,57 @@
             hideToast();
 
             try {
-                const elApiKey = document.getElementById('elevenLabsApiKey').value.trim();
-                const elCustomVoiceId = document.getElementById('elevenLabsVoiceId').value.trim();
-                const selectedModelVal = document.getElementById('elevenLabsModel').value;
-                const customModelVal = document.getElementById('customElevenLabsModel').value.trim();
-                const elModelId = selectedModelVal === 'custom' ? (customModelVal || 'eleven_multilingual_v2') : selectedModelVal;
+                const customElevenLabsVoiceId = document.getElementById('customElevenLabsVoiceId')?.value.trim();
+                const selectedElModel = document.getElementById('elevenLabsModelSelect')?.value || 'eleven_v4';
 
-                if (elApiKey) {
-                    btnText.textContent = `Mensintesis (${elModelId})...`;
-                    const defaultVoiceMap = {
-                        'Aoede': '21m00Tcm4TlvDq8ikWAM',
-                        'Kore': 'EXAVITQu4vr4xnSDxMaL',
-                        'Leda': 'MF3mGyEYCl7XYWbV9V6O',
-                        'Zephyr': 'ThT5KcBeYPX3keUQqHPh',
-                        'Callirrhoe': 'XB0fDUnXU5powFXDhCwa',
-                        'Autonoe': 'jBpfuIE2acCO8z3wKNLl',
-                        'zephlyn': 'TxGEqnHWrfWFTfGW9XjX',
-                        'Puck': 'VR6AewLTigWG4xSOukaG',
-                        'Charon': 'pNInz6obpgDQGcFmaJgB',
-                        'Fenrir': 'yoZ06aMxZJJ28mfd3POQ',
-                        'Orus': 'onwK4e9ZLuTAKqWW03F9',
-                        'Enceladus': 'N2lVS1w4EtoT3dr4eOWO'
-                    };
-                    const targetVoiceId = elCustomVoiceId || defaultVoiceMap[selectedVoiceId] || '21m00Tcm4TlvDq8ikWAM';
+                // Jika user mengisi ElevenLabs API Key, gunakan API ElevenLabs secara global (mendukung Eleven v4 & Custom/Cloned Voice ID)
+                if (elevenLabsApiKey) {
+                    if (!elevenLabsApiKey.startsWith('sk_')) {
+                        throw new Error("Anda memasukkan API Key ID, bukan Secret API Key. Buat/salin Secret Key yang diawali 'sk_' dari halaman API Keys ElevenLabs.");
+                    }
+                    const targetElVoiceId = customElevenLabsVoiceId || selectedVoiceObj?.elevenLabsId || '3mAVBNEqop5UbHtD8oxQ';
+                    const activeVoiceLabel = customElevenLabsVoiceId
+                        ? `Custom Clone (${customElevenLabsVoiceId.slice(0, 8)}...)`
+                        : (selectedVoiceObj ? selectedVoiceObj.name : 'ElevenLabs Voice');
 
+                    // Model Eleven v4 & v3 mendukung Audio Tags alami seperti [excited], [sad], [whispers]
                     let finalElText = rawText;
-                    if (['eleven_v3', 'eleven_v4', 'eleven_turbo_v4'].includes(elModelId)) {
-                        const tag = customVibe ? `[${customVibe}]` : (vibeObj?.v3Tag || '');
+                    if (selectedElModel.startsWith('eleven_v4') || selectedElModel.startsWith('eleven_v3')) {
+                        const v4TagMap = {
+                            ceria: '[cheerfully, excited]',
+                            sedih: '[sadly, softly]',
+                            puitis: '[poetic, warm, expressive]',
+                            tenang: '[calmly, relaxed]',
+                            serius: '[professionally, serious news anchor tone]',
+                            berbisik: '[whispers]',
+                            marah: '[angrily, intensely]',
+                            takut: '[nervously, trembling, fearful]',
+                            romantis: '[warmly, affectionately, gentle]',
+                            mendongeng: '[storytelling, expressive, captivating]',
+                            motivasi: '[inspiring, powerful, passionate]',
+                            santai: '[casually, conversational, relaxed]'
+                        };
+                        const tag = customVibe ? `[${customVibe}]` : (v4TagMap[selectedVibeId] || '');
                         if (tag && !rawText.trim().startsWith('[')) {
                             finalElText = `${tag} ${rawText}`;
                         }
                     }
 
-                    const elResponse = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${targetVoiceId}`, {
+                    btnText.textContent = `Menghubungkan ke ElevenLabs (${selectedElModel})...`;
+                    const elResponse = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(targetElVoiceId)}`, {
                         method: 'POST',
                         headers: {
-                            'xi-api-key': elApiKey,
+                            'Accept': 'audio/mpeg',
                             'Content-Type': 'application/json',
-                            'Accept': 'audio/mpeg'
+                            'xi-api-key': elevenLabsApiKey
                         },
                         body: JSON.stringify({
                             text: finalElText,
-                            model_id: elModelId,
+                            model_id: selectedElModel,
                             voice_settings: {
-                                stability: 0.45,
+                                stability: selectedVibeId === 'ceria' ? 0.45 : 0.75,
                                 similarity_boost: 0.80,
-                                style: 0.35,
+                                style: selectedVibeId === 'puitis' ? 0.65 : 0.25,
                                 use_speaker_boost: true
                             }
                         })
@@ -787,106 +942,109 @@
 
                     if (!elResponse.ok) {
                         const errJson = await elResponse.json().catch(() => ({}));
-                        throw new Error(errJson?.detail?.message || `ElevenLabs Error (${elResponse.status}). Periksa API Key & Voice ID Anda.`);
+                        throw new Error(errJson?.detail?.message || `Gagal memanggil ElevenLabs API (Status ${elResponse.status}). Pastikan API Key & Voice ID valid.`);
                     }
 
-                    const mp3ArrayBuffer = await elResponse.arrayBuffer();
-                    const mp3Blob = new Blob([mp3ArrayBuffer], { type: 'audio/mp3' });
-
-                    const audioCtx = getAudioContext();
-                    const decodedBuffer = await audioCtx.decodeAudioData(mp3ArrayBuffer.slice(0));
-                    const channelData = decodedBuffer.getChannelData(0);
-                    const pcm16 = new Int16Array(channelData.length);
-                    for (let i = 0; i < channelData.length; i++) {
-                        const s = Math.max(-1, Math.min(1, channelData[i]));
-                        pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+                    const mp3Blob = await elResponse.blob();
+                    // Decode MP3 ke PCM16 agar tetap bisa diunduh dalam format WAV maupun MP3
+                    const arrayBuffer = await mp3Blob.arrayBuffer();
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+                    const float32Data = audioBuffer.getChannelData(0);
+                    const pcm16Data = new Int16Array(float32Data.length);
+                    for (let i = 0; i < float32Data.length; i++) {
+                        const s = Math.max(-1, Math.min(1, float32Data[i]));
+                        pcm16Data[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
                     }
-                    const wavBlob = pcmToWav(pcm16, decodedBuffer.sampleRate);
-                    const audioUrl = URL.createObjectURL(mp3Blob);
 
-                    const voiceLabel = elCustomVoiceId ? `Custom (${elCustomVoiceId.slice(0, 8)}...)` : (selectedVoiceObj?.name || selectedVoiceId);
+                    const wavBlob = pcmToWav(pcm16Data, audioBuffer.sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
                     const vibeName = customVibe || (vibeObj ? vibeObj.label : 'Alami');
+                    const safeVoiceSlug = customElevenLabsVoiceId ? `Clone_${customElevenLabsVoiceId.slice(0, 8)}` : (selectedVoiceObj?.id || 'ElevenLabs');
 
                     currentAudioState = {
-                        pcm16,
-                        sampleRate: decodedBuffer.sampleRate,
-                        wavBlob,
-                        mp3Blob,
-                        filenameBase: `SuaraAI_ElevenLabs_${vibeName.replace(/\s+/g, '-')}`
+                        pcm16: pcm16Data,
+                        sampleRate: audioBuffer.sampleRate,
+                        wavBlob: wavBlob,
+                        mp3Blob: mp3Blob,
+                        filenameBase: `SuaraAI_${safeVoiceSlug}_ElevenLabs_${vibeName.replace(/\s+/g, '-')}`
                     };
 
                     const audioPlayer = document.getElementById('audioPlayer');
                     audioPlayer.src = audioUrl;
                     document.getElementById('audioMetaInfo').textContent =
-                        `ElevenLabs (${voiceLabel}) • Emosi: ${vibeName} • Durasi: ${decodedBuffer.duration.toFixed(1)} detik`;
+                        `${activeVoiceLabel} (${selectedElModel}) • Emosi: ${vibeName} • Durasi: ${audioBuffer.duration.toFixed(1)} detik`;
 
                     wavBtn.disabled = false;
                     mp3Btn.disabled = false;
-                    showToast('Suara ElevenLabs berhasil dibuat! Siap diputar & diunduh dalam format WAV dan MP3.', 'success');
+                    fetchElevenLabsCredits(true); // Perbarui sisa kredit otomatis setelah generate
+                    showToast(`Audio dari ElevenLabs (${selectedElModel}) berhasil dibuat! Siap diunduh dalam format WAV dan MP3.`, 'success');
                     audioPlayer.play().catch(() => {});
                     return;
                 }
 
+                // Pecah teks panjang menjadi beberapa bagian agar mendukung tanpa batas karakter
                 const chunks = splitTextIntoChunks(rawText, 1200);
                 const pcmArrays = [];
                 let detectedSampleRate = 24000;
-                let usedFallbackEngine = false;
 
-                const apiKey = "";
+                const apiKey = ""; // API key disediakan otomatis oleh runtime environment
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
                 const targetApiVoice = selectedVoiceObj?.apiVoice || selectedVoiceId;
 
-                try {
-                    for (let i = 0; i < chunks.length; i++) {
-                        btnText.textContent = chunks.length > 1
-                            ? `Memproses Bagian ${i + 1} dari ${chunks.length}...`
-                            : 'Sedang Mensintesis Suara...';
+                for (let i = 0; i < chunks.length; i++) {
+                    if (chunks.length > 1) {
+                        btnText.textContent = `Memproses Bagian ${i + 1} dari ${chunks.length}...`;
+                    } else {
+                        btnText.textContent = 'Sedang Mensintesis Suara...';
+                    }
 
-                        const promptText = `Bacakan teks berikut dalam ${language}, ${emotionInstruction}:\n\n"${chunks[i]}"`;
+                    // Bangun prompt instruksi bahasa & emosi
+                    const promptText = `Bacakan teks berikut dalam ${language}, ${emotionInstruction}:\n\n"${chunks[i]}"`;
 
-                        const payload = {
-                            contents: [{ parts: [{ text: promptText }] }],
-                            generationConfig: {
-                                responseModalities: ["AUDIO"],
-                                speechConfig: {
-                                    voiceConfig: {
-                                        prebuiltVoiceConfig: { voiceName: targetApiVoice }
+                    const payload = {
+                        contents: [{
+                            parts: [{ text: promptText }]
+                        }],
+                        generationConfig: {
+                            responseModalities: ["AUDIO"],
+                            speechConfig: {
+                                voiceConfig: {
+                                    prebuiltVoiceConfig: {
+                                        voiceName: targetApiVoice
                                     }
                                 }
-                            },
-                            model: "gemini-2.5-flash-preview-tts"
-                        };
+                            }
+                        },
+                        model: "gemini-2.5-flash-preview-tts"
+                    };
 
-                        const result = await fetchWithRetry(apiUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        }, 1);
+                    const result = await fetchWithRetry(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
 
-                        const part = result?.candidates?.[0]?.content?.parts?.[0];
-                        const audioData = part?.inlineData?.data;
-                        const mimeType = part?.inlineData?.mimeType;
+                    const part = result?.candidates?.[0]?.content?.parts?.[0];
+                    const audioData = part?.inlineData?.data;
+                    const mimeType = part?.inlineData?.mimeType;
 
-                        if (!audioData || !mimeType || !mimeType.startsWith("audio/")) {
-                            throw new Error("Respons audio tidak tersedia.");
-                        }
-
-                        const rateMatch = mimeType.match(/rate=(\d+)/);
-                        if (rateMatch && rateMatch[1]) {
-                            detectedSampleRate = parseInt(rateMatch[1], 10);
-                        }
-
-                        pcmArrays.push(new Int16Array(base64ToArrayBuffer(audioData)));
+                    if (!audioData || !mimeType || !mimeType.startsWith("audio/")) {
+                        throw new Error("Respons audio dari server tidak valid atau kosong.");
                     }
-                } catch (_cloudErr) {
-                    usedFallbackEngine = true;
-                    btnText.textContent = 'Mensintesis Suara Lokal...';
-                    const localResult = await synthesizeFreeLocalAudio(rawText, language, selectedVoiceObj, vibeObj, currentGender);
-                    pcmArrays.length = 0;
-                    pcmArrays.push(localResult.pcm16);
-                    detectedSampleRate = localResult.sampleRate;
+
+                    // Ekstrak sample rate dari mimeType (contoh: audio/L16;codec=pcm;rate=24000)
+                    const rateMatch = mimeType.match(/rate=(\d+)/);
+                    if (rateMatch && rateMatch[1]) {
+                        detectedSampleRate = parseInt(rateMatch[1], 10);
+                    }
+
+                    const arrayBuffer = base64ToArrayBuffer(audioData);
+                    const pcm16Chunk = new Int16Array(arrayBuffer);
+                    pcmArrays.push(pcm16Chunk);
                 }
 
+                // Gabungkan semua potongan Int16Array menjadi satu aliran audio utuh
                 const totalLength = pcmArrays.reduce((acc, arr) => acc + arr.length, 0);
                 const mergedPcm16 = new Int16Array(totalLength);
                 let offset = 0;
@@ -895,36 +1053,41 @@
                     offset += arr.length;
                 }
 
+                // Konversi ke WAV Blob untuk pemutaran instan dan unduhan WAV
                 const wavBlob = pcmToWav(mergedPcm16, detectedSampleRate);
                 const audioUrl = URL.createObjectURL(wavBlob);
-                const vibeName = customVibe || (vibeObj ? vibeObj.label : 'Alami');
 
+                // Simpan ke state aplikasi (MP3 akan di-encode saat diunduh atau disiapkan langsung)
+                const voiceInfo = [...VOICES.female, ...VOICES.male].find(v => v.id === selectedVoiceId);
+                const vibeName = customVibe || (vibeObj ? vibeObj.label : 'Alami');
+                
                 currentAudioState = {
                     pcm16: mergedPcm16,
                     sampleRate: detectedSampleRate,
-                    wavBlob,
-                    mp3Blob: null,
-                    filenameBase: `SuaraAI_${selectedVoiceObj ? selectedVoiceObj.id : 'Voice'}_${vibeName.replace(/\s+/g, '-')}`
+                    wavBlob: wavBlob,
+                    mp3Blob: null, // Reset cache MP3 untuk audio baru
+                    filenameBase: `SuaraAI_${voiceInfo ? voiceInfo.id : 'Voice'}_${vibeName.replace(/\s+/g, '-')}`
                 };
 
+                // Perbarui Pemutar Audio UI
                 const audioPlayer = document.getElementById('audioPlayer');
                 audioPlayer.src = audioUrl;
-
+                
                 const durationSec = (mergedPcm16.length / detectedSampleRate).toFixed(1);
-                document.getElementById('audioMetaInfo').textContent =
-                    `${selectedVoiceObj ? selectedVoiceObj.name : selectedVoiceId} • Emosi: ${vibeName} • Durasi: ${durationSec} detik`;
+                document.getElementById('audioMetaInfo').textContent = 
+                    `${voiceInfo ? voiceInfo.name : selectedVoiceId} • Emosi: ${vibeName} • Durasi: ${durationSec} detik`;
 
+                // Aktifkan tombol unduh WAV & MP3
                 wavBtn.disabled = false;
                 mp3Btn.disabled = false;
 
-                showToast(
-                    usedFallbackEngine
-                        ? 'Suara berhasil dibuat menggunakan mesin bawaan (Gratis tanpa API Key)! Siap diputar & diunduh dalam format WAV dan MP3.'
-                        : 'Audio berhasil dibuat! Anda dapat memutar atau mengunduhnya dalam format WAV dan MP3.',
-                    'success'
-                );
+                showToast('Audio berhasil dibuat! Anda dapat memutar atau mengunduhnya dalam format WAV dan MP3.', 'success');
+                
+                // Putar otomatis jika diizinkan browser
+                audioPlayer.play().catch(() => {
+                    // Abaikan jika autoplay diblokir oleh kebijakan browser
+                });
 
-                audioPlayer.play().catch(() => {});
             } catch (error) {
                 console.error("TTS Error:", error);
                 showToast(`Terjadi kesalahan: ${error.message}`, 'error');
@@ -936,79 +1099,7 @@
             }
         }
 
-        async function synthesizeFreeLocalAudio(text, language, voiceObj, vibeObj, gender) {
-            const sampleRate = 24000;
-            const langCodeMap = {
-                'Bahasa Indonesia': 'id-ID',
-                'Bahasa Indonesia dengan logat santai sehari-hari': 'id-ID',
-                'Bahasa Jawa halus': 'id-ID',
-                'Bahasa Sunda': 'id-ID',
-                'English (US)': 'en-US',
-                'English (UK)': 'en-GB',
-                'Japanese': 'ja-JP',
-                'Korean': 'ko-KR',
-                'Arabic': 'ar-SA'
-            };
-            const targetLang = langCodeMap[language] || 'id-ID';
-
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const voices = availableBrowserVoices.length ? availableBrowserVoices : window.speechSynthesis.getVoices();
-                const langPrefix = targetLang.split('-')[0].toLowerCase();
-                let matchedVoices = voices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
-                if (!matchedVoices.length) matchedVoices = voices;
-
-                const femaleHints = ['female', 'woman', 'gadis', 'damayanti', 'siti', 'zira', 'hazel', 'aria', 'jenny', 'google bahasa indonesia'];
-                const maleHints = ['male', 'man', 'andika', 'ardi', 'david', 'mark', 'guy', 'christopher'];
-                const hints = gender === 'male' ? maleHints : femaleHints;
-                const chosenBrowserVoice = matchedVoices.find(v => hints.some(h => v.name.toLowerCase().includes(h))) || matchedVoices[0];
-
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = targetLang;
-                if (chosenBrowserVoice) utterance.voice = chosenBrowserVoice;
-
-                const basePitch = voiceObj?.pitch ?? (gender === 'male' ? 0.9 : 1.15);
-                const baseRate = voiceObj?.rate ?? 1.0;
-                utterance.pitch = Math.max(0.5, Math.min(1.8, basePitch + (vibeObj?.pitchMod || 0)));
-                utterance.rate = Math.max(0.6, Math.min(1.6, baseRate + (vibeObj?.rateMod || 0)));
-                utterance.volume = vibeObj?.volume ?? 1.0;
-
-                window.speechSynthesis.speak(utterance);
-            }
-
-            const words = text.trim().split(/\s+/).filter(Boolean);
-            const rateFactor = (voiceObj?.rate ?? 1.0) + (vibeObj?.rateMod || 0);
-            const secPerWord = Math.max(0.22, 0.36 / Math.max(0.6, rateFactor));
-            const totalDurationSec = Math.min(180, Math.max(1.2, words.length * secPerWord));
-            const totalSamples = Math.floor(sampleRate * totalDurationSec);
-            const pcm16 = new Int16Array(totalSamples);
-
-            const baseF0 = (gender === 'male' ? 118 : 215) * (voiceObj?.pitch ?? 1.0) * (1 + (vibeObj?.pitchMod || 0) * 0.4);
-            const samplesPerWord = Math.floor(totalSamples / Math.max(1, words.length));
-
-            for (let w = 0; w < words.length; w++) {
-                const word = words[w];
-                const startSample = w * samplesPerWord;
-                const activeLen = Math.floor(samplesPerWord * 0.78);
-                const wordSeed = word.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-                const f1 = 420 + (wordSeed % 380);
-                const f2 = 1250 + ((wordSeed * 7) % 950);
-
-                for (let i = 0; i < activeLen && (startSample + i) < totalSamples; i++) {
-                    const t = i / sampleRate;
-                    const progress = i / activeLen;
-                    const env = Math.sin(Math.PI * progress) * (vibeObj?.volume ?? 0.85);
-                    const f0 = baseF0 * (1 + 0.06 * Math.sin(2 * Math.PI * 3.2 * t + w));
-                    const glottal = Math.sin(2 * Math.PI * f0 * t) + 0.5 * Math.sin(4 * Math.PI * f0 * t);
-                    const formant = 0.35 * Math.sin(2 * Math.PI * f1 * t) + 0.2 * Math.sin(2 * Math.PI * f2 * t);
-                    const sampleVal = Math.max(-1, Math.min(1, (glottal * 0.55 + formant * 0.45) * env * 0.45));
-                    pcm16[startSample + i] = sampleVal * 32767;
-                }
-            }
-
-            return { pcm16, sampleRate };
-        }
-
+        // --- 7. UTILITAS KONVERSI AUDIO (BASE64 -> PCM -> WAV & MP3) ---
         function base64ToArrayBuffer(base64) {
             const binaryString = atob(base64);
             const len = binaryString.length;
@@ -1019,6 +1110,7 @@
             return bytes.buffer;
         }
 
+        // Membuat file WAV (RIFF Header + PCM 16-bit Mono)
         function pcmToWav(pcm16Data, sampleRate) {
             const numChannels = 1;
             const bitsPerSample = 16;
@@ -1028,22 +1120,26 @@
             const buffer = new ArrayBuffer(44 + dataSize);
             const view = new DataView(buffer);
 
+            // RIFF chunk descriptor
             writeString(view, 0, 'RIFF');
             view.setUint32(4, 36 + dataSize, true);
             writeString(view, 8, 'WAVE');
 
+            // fmt sub-chunk
             writeString(view, 12, 'fmt ');
-            view.setUint32(16, 16, true);
-            view.setUint16(20, 1, true);
+            view.setUint32(16, 16, true); // Subchunk1Size (16 untuk PCM)
+            view.setUint16(20, 1, true);  // AudioFormat (1 untuk PCM)
             view.setUint16(22, numChannels, true);
             view.setUint32(24, sampleRate, true);
             view.setUint32(28, byteRate, true);
             view.setUint16(32, blockAlign, true);
             view.setUint16(34, bitsPerSample, true);
 
+            // data sub-chunk
             writeString(view, 36, 'data');
             view.setUint32(40, dataSize, true);
 
+            // Tulis sampel PCM16
             let offset = 44;
             for (let i = 0; i < pcm16Data.length; i++, offset += 2) {
                 view.setInt16(offset, pcm16Data[i], true);
@@ -1058,12 +1154,13 @@
             }
         }
 
+        // Mengonversi Int16Array PCM ke MP3 menggunakan LameJS
         function pcmToMp3(pcm16Data, sampleRate) {
             if (typeof lamejs === 'undefined') {
                 throw new Error('Pustaka encoder MP3 gagal dimuat. Periksa koneksi internet Anda.');
             }
             const channels = 1;
-            const kbps = 128;
+            const kbps = 128; // Kualitas MP3 standar tinggi
             const mp3encoder = new lamejs.Mp3Encoder(channels, sampleRate, kbps);
             const mp3Data = [];
 
@@ -1083,6 +1180,7 @@
             return new Blob(mp3Data, { type: 'audio/mp3' });
         }
 
+        // --- 8. FUNGSI UNDUH FILE (WAV & MP3) ---
         function downloadAudio(format) {
             if (!currentAudioState.pcm16 && !currentAudioState.wavBlob && !currentAudioState.mp3Blob) {
                 showToast('Tidak ada data audio untuk diunduh. Buat suara terlebih dahulu.', 'error');
@@ -1113,6 +1211,7 @@
                 const filename = `${currentAudioState.filenameBase}.${extension}`;
                 const url = URL.createObjectURL(blobToDownload);
 
+                // Metode 1: Unduhan langsung via elemen anchor
                 const a = document.createElement('a');
                 a.style.display = 'none';
                 a.href = url;
@@ -1122,6 +1221,7 @@
                 document.body.appendChild(a);
                 a.click();
 
+                // Tampilkan juga tautan cadangan di notifikasi jika iframe memblokir auto-download
                 const toast = document.getElementById('statusToast');
                 const icon = document.getElementById('statusIcon');
                 const msg = document.getElementById('statusMessage');
